@@ -4,9 +4,17 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
 	"strings"
 	"testing"
 )
+
+// Change working directory to parent directory.
+func init() {
+	if err := os.Chdir(".."); err != nil {
+		panic(err)
+	}
+}
 
 func TestAsciiHandler(t *testing.T) {
 	testData := []struct {

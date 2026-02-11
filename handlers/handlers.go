@@ -22,7 +22,7 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tmpl, err := template.ParseFiles("../templates/index.html")
+	tmpl, err := template.ParseFiles("templates/index.html")
 	if err != nil {
 		log.Printf("Error parsing template: %v", err)
 		RenderError(w, "Template not found", http.StatusNotFound)
@@ -77,14 +77,14 @@ func AsciiHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	asciiArt, err := ascii.GenerateAsciiArt(text, "../banners/"+banner+".txt")
+	asciiArt, err := ascii.GenerateAsciiArt(text, "banners/"+banner+".txt")
 	if err != nil {
 		log.Printf("Generation error: %v", err)
 		RenderError(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
-	tmpl, err := template.ParseFiles("../templates/index.html")
+	tmpl, err := template.ParseFiles("templates/index.html")
 	if err != nil {
 		log.Printf("Error parsing template: %v", err)
 		RenderError(w, "error:", http.StatusInternalServerError)
@@ -122,7 +122,7 @@ func RenderError(w http.ResponseWriter, message string, status int) {
 		"Status":  fmt.Sprint(status),
 	}
 
-	tmpl, err := template.ParseFiles("../templates/Error.html")
+	tmpl, err := template.ParseFiles("templates/Error.html")
 	if err != nil {
 		log.Printf("Error template missing: %v", err)
 		http.Error(w, message, status)
