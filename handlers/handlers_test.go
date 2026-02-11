@@ -1,4 +1,4 @@
-package main
+package handlers
 
 import (
 	"net/http"
@@ -75,7 +75,7 @@ func TestAsciiHandler(t *testing.T) {
 			}
 
 			recorder := httptest.NewRecorder()
-			asciiHandler(recorder, request)
+			AsciiHandler(recorder, request)
 
 			if recorder.Code != test.expectedStatus {
 				t.Errorf("handler returned wrong status code: got %v wanted %v", recorder.Code, test.expectedStatus)
@@ -89,7 +89,7 @@ func TestHomeHandler(t *testing.T) {
 		request := httptest.NewRequest("GET", "/", nil)
 		recorder := httptest.NewRecorder()
 
-		homeHandler(recorder, request)
+		HomeHandler(recorder, request)
 
 		if recorder.Code != http.StatusOK {
 			t.Errorf("expected status 200, got %d", recorder.Code)
@@ -100,7 +100,7 @@ func TestHomeHandler(t *testing.T) {
 		request := httptest.NewRequest("GET", "/unknown", nil)
 		recorder := httptest.NewRecorder()
 
-		homeHandler(recorder, request)
+		HomeHandler(recorder, request)
 
 		if recorder.Code != http.StatusNotFound {
 			t.Errorf("expected 404 for invalid path, got %d", recorder.Code)
