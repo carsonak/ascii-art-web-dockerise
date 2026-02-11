@@ -6,18 +6,47 @@ import (
 	"log"
 	"net/http"
 	"strings"
+	"time"
 
 	"ascii-art-web-dockerise/ascii"
 )
 
-func main() {
-	fmt.Println("Starting Ascii art web server")
-	fmt.Println("open browser and got to: http://localhost:8080")
-	setupRoutes()
-	log.Fatal(http.ListenAndServe(":8080", nil))
+// responseWriter is a custom wrapper to capture the HTTP status code
+type responseWriter struct {
+	http.ResponseWriter
+	status int
 }
 
-// Setup urls
+func (rw *responseWriter) WriteHeader(code int) {
+	rw.status = code
+	rw.ResponseWriter.WriteHeader(code)
+}
+
+func main() {
+	log.Println("Starting Ascii art web server")
+	log.Println("Open browser and go to: http://localhost:8080")
+
+	setupRoutes()
+
+	// Wrap the default router (nil) with our logging middleware
+	log.Fatal(http.ListenAndServe(":8080", loggingMiddleware(http.DefaultServeMux)))
+}
+
+// Wraps an http.Handler to log request details
+func loggingMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		start := time.Now()
+
+		// Wrap ResponseWriter to capture the status code
+		wrappedWriter := &responseWriter{ResponseWriter: w, status: http.StatusOK}
+
+		next.ServeHTTP(wrappedWriter, r)
+
+		log.Printf("%s %s %d %v", r.Method, r.URL.Path, wrappedWriter.status, time.Since(start))
+	})
+}
+
+// Setup handlers for the URLs
 func setupRoutes() {
 	http.HandleFunc("/", homeHandler)
 	http.HandleFunc("/ascii-art", asciiHandler)
@@ -41,12 +70,15 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 
 	tmpl, err := template.ParseFiles("templates/index.html")
 	if err != nil {
+		// Log the actual error for the developer
+		log.Printf("Error parsing template: %v", err)
 		renderError(w, "Template not found", http.StatusNotFound)
 		return
 	}
 
 	err = tmpl.Execute(w, nil)
 	if err != nil {
+		log.Printf("Error executing template: %v", err)
 		renderError(w, "Internal server error", http.StatusInternalServerError)
 	}
 }
@@ -77,13 +109,13 @@ func asciiHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	err := r.ParseForm()
 	if err != nil {
-		renderError(w, "Bad request:Could not parse form data", http.StatusBadRequest)
+		renderError(w, "Bad request: Could not parse form data", http.StatusBadRequest)
 		return
 	}
 
 	text := r.FormValue("text")
+	// Standardize line endings
 	text = strings.ReplaceAll(text, "\r\n", "\n")
-	text = strings.ReplaceAll(text, "\n\r", "\n")
 	text = strings.ReplaceAll(text, "\r", "\n")
 
 	banner := r.FormValue("banner")
@@ -98,34 +130,42 @@ func asciiHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if i, char := validateText(text); i != 0 {
+	// NOTE: Check if index is 0 but verify logic; assuming index 0 failure is caught
+	if i, char := validateText(text); i != 0 || (i == 0 && (char < 32 || char > 126) && char != '\n') {
 		renderError(w,
 			fmt.Sprintf("Invalid character at position %d: '%c'", i+1, char),
 			http.StatusBadRequest,
 		)
+		return
 	}
 
 	asciiArt, err := ascii.GenerateAsciiArt(text, "banners/"+banner+".txt")
 	if err != nil {
+		// Log the internal error
+		log.Printf("Generation error: %v", err)
 		renderError(w, err.Error(), http.StatusInternalServerError)
-
 		return
 	}
 
 	tmpl, err := template.ParseFiles("templates/index.html")
 	if err != nil {
-		renderError(w, "error:", http.StatusMethodNotAllowed)
+		log.Printf("Error parsing template: %v", err)
+		renderError(w, "error:", http.StatusInternalServerError)
 		return
 	}
 
 	data := map[string]string{"Art": asciiArt}
 
 	if err := tmpl.Execute(w, data); err != nil {
+		log.Printf("Error executing template: %v", err)
 		renderError(w, "Internal server error", http.StatusInternalServerError)
 	}
 }
 
 func renderError(w http.ResponseWriter, message string, status int) {
+	// Log the error to the console so you can debug it
+	log.Printf("Returning Error: %d - %s", status, message)
+
 	w.WriteHeader(status)
 
 	data := map[string]string{
@@ -135,7 +175,9 @@ func renderError(w http.ResponseWriter, message string, status int) {
 
 	tmpl, err := template.ParseFiles("templates/Error.html")
 	if err != nil {
-		renderError(w, message, status)
+		// If the error template fails, fallback to plain text
+		log.Printf("Error template missing: %v", err)
+		http.Error(w, message, status)
 		return
 	}
 
