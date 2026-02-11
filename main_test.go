@@ -21,7 +21,7 @@ func TestAsciiHandler(t *testing.T) {
 			method:         "POST",
 			url:            "/ascii-art",
 			formData:       url.Values{"text": {"Hello"}, "banner": {"standard"}},
-			expectedStatus: http.StatusOK,
+			expectedStatus: http.StatusOK, // 200
 		},
 		{
 			name:           "Page Not Found",
