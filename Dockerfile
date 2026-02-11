@@ -12,6 +12,12 @@ RUN go build -o server .
 
 # Final lightweight stage
 FROM alpine:latest AS runner
+
+LABEL maintainer="ascii-art-web-dockerize Project"
+LABEL project="ascii-art-web-dockerize"
+LABEL description="Go web server that generates ASCII art and is containerized using Docker"
+LABEL version="1.0"
+
 WORKDIR /app
 
 # Copy the compiled binary from the builder stage
