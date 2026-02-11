@@ -46,24 +46,34 @@ select a banner style, and instantly see the rendered ASCII art.
 
 ### Prerequisites
 
-* [Go 1.24+](https://go.dev/dl/)
+* [Docker](https://www.docker.com/get-started/)
 
 ### Running the Server
 
 1. Clone the repository and navigate to the project folder.
 2. Run the server:
 
-```bash
-go run .
-```
+    ```bash
+    docker compose up --build
+    ```
 
 3. Open your browser and navigate to: [http://localhost:8080](http://localhost:8080)
 
-## Usage
+### Usage
 
 1. **Enter Text**: Type your message in the text area. You can use multiple lines.
 2. **Select Banner**: Choose between `standard`, `shadow`, or `thinkertoy` from the dropdown menu.
 3. **Generate**: Click the "Generate" button. The server will process your request and display the result in the output box below.
+
+### Shutdown
+
+Shutdown the server by pressing the key combination `Ctrl+C` in the terminal which
+causes the server to exit. Clean up the docker container by running the following
+command.
+
+```bash
+docker compose down
+```
 
 ## Implementation Details
 
