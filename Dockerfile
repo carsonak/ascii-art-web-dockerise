@@ -13,7 +13,7 @@ RUN go build -o server .
 # Final lightweight stage
 FROM alpine:latest AS runner
 
-LABEL maintainer="ascii-art-web-dockerize Project"
+LABEL maintainers="Andrew, Stephen, Ryan"
 LABEL project="ascii-art-web-dockerize"
 LABEL description="Go web server that generates ASCII art and is containerized using Docker"
 LABEL version="1.0"
